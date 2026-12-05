@@ -74,6 +74,7 @@
       height: 100dvh;
       max-height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       touch-action: none;
       display: flex;
       flex-direction: column;
@@ -370,6 +371,7 @@
       gap: 6px;
       padding: 2px 4px;
       flex-shrink: 0;
+      overscroll-behavior: none;
       touch-action: none;
     }
 
@@ -418,6 +420,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overscroll-behavior: none;
       touch-action: none;
       cursor: grab;
     }
@@ -1258,7 +1261,6 @@
       }
 
       function playChord(degIdx, glide = true) {
-        // Immediate synchronous color update on first touch
         paintChordTileNow(degIdx);
         state.activeDeg = degIdx;
         state.lastDeg = degIdx;
@@ -1326,7 +1328,6 @@
         chordBank = { filt, pairs };
       }
 
-      // Click-free real-time stick shift without re-trigger transient
       function glideStickOnly() {
         refreshLabels();
         refreshMelodyLabels();
@@ -1766,6 +1767,16 @@
 
         window.addEventListener("pointerup", endStick);
         window.addEventListener("pointercancel", endStick);
+
+        function preventTelegramPull(e) {
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+        }
+
+        document.addEventListener("touchstart", preventTelegramPull, { passive: false });
+        document.addEventListener("touchmove", preventTelegramPull, { passive: false });
+        window.addEventListener("touchmove", preventTelegramPull, { passive: false });
       }
 
       function bindCutoffSlider() {
@@ -2369,7 +2380,7 @@
                 }
               } else {
                 state.loopState = "IDLE";
-                loopBtn.classList.remove("is-emerald", "is-recording");
+                loopBtn.classList.remove("on-emerald", "is-recording");
               }
               refreshLabels();
               wakeAudio();
