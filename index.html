@@ -1769,12 +1769,14 @@
         window.addEventListener("pointercancel", endStick);
 
         function preventTelegramPull(e) {
-          if (e.cancelable) {
-            e.preventDefault();
+          if (!e.cancelable) return;
+          const t = e.target;
+          if (t && t.closest && t.closest("button, a, .hw-key, .block-key")) {
+            return;
           }
+          e.preventDefault();
         }
 
-        // Only block touchmove pull/scroll; never block touchstart so all buttons/links fire clicks normally
         document.addEventListener("touchmove", preventTelegramPull, { passive: false });
         window.addEventListener("touchmove", preventTelegramPull, { passive: false });
       }
@@ -2169,6 +2171,25 @@
         }
       }
 
+
+      function onTap(el, handler) {
+        if (!el) return;
+        let lastFire = 0;
+        const run = (e) => {
+          const now = Date.now();
+          if (now - lastFire < 180) return;
+          lastFire = now;
+          handler(e);
+        };
+        el.addEventListener("pointerup", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          run(e);
+        });
+        el.addEventListener("click", (e) => {
+          run(e);
+        });
+      }
+
       function initConsole() {
         try {
           const strip = document.getElementById("stepStrip");
@@ -2186,18 +2207,24 @@
           const copyBtn = document.getElementById("copyLinkBtn");
 
           if (supportBtn) {
-            supportBtn.addEventListener("click", () => {
+            onTap(supportBtn, (e) => {
               try {
                 const win = window.open("https://reymit.ir/milito", "_blank", "noopener,noreferrer");
-                if (!win && fallback) fallback.classList.add("open");
+                if (!win && fallback) {
+                  e.preventDefault();
+                  fallback.classList.add("open");
+                }
               } catch (_) {
-                if (fallback) fallback.classList.add("open");
+                if (fallback) {
+                  e.preventDefault();
+                  fallback.classList.add("open");
+                }
               }
             });
           }
 
           if (copyBtn) {
-            copyBtn.addEventListener("click", () => {
+            onTap(copyBtn, () => {
               try {
                 const ta = document.createElement("textarea");
                 ta.value = "https://reymit.ir/milito";
@@ -2223,11 +2250,11 @@
 
           const bpmMinus = document.getElementById("bpmMinus");
           const bpmPlus = document.getElementById("bpmPlus");
-          if (bpmMinus) bpmMinus.addEventListener("click", () => setTempo(state.bpm - 5));
-          if (bpmPlus) bpmPlus.addEventListener("click", () => setTempo(state.bpm + 5));
+          if (bpmMinus) onTap(bpmMinus, () => setTempo(state.bpm - 5));
+          if (bpmPlus) onTap(bpmPlus, () => setTempo(state.bpm + 5));
 
           document.querySelectorAll("#crtModeRow [data-view]").forEach((btn) => {
-            btn.addEventListener("click", () => {
+            onTap(btn, () => {
               setView(btn.getAttribute("data-view"));
               wakeAudio();
             });
@@ -2238,23 +2265,23 @@
           const recBtn = document.getElementById("recBtn");
           const midiBtn = document.getElementById("midiBtn");
 
-          if (camBtn) camBtn.addEventListener("click", toggleCam);
+          if (camBtn) onTap(camBtn, toggleCam);
           if (fxBtn) {
-            fxBtn.addEventListener("click", () => {
+            onTap(fxBtn, () => {
               state.fxFilter = !state.fxFilter;
               fxBtn.textContent = state.fxFilter ? "FX ON" : "FX OFF";
               fxBtn.classList.toggle("on-emerald", state.fxFilter);
             });
           }
-          if (recBtn) recBtn.addEventListener("click", toggleRec);
-          if (midiBtn) midiBtn.addEventListener("click", toggleMidi);
+          if (recBtn) onTap(recBtn, toggleRec);
+          if (midiBtn) onTap(midiBtn, toggleMidi);
 
           const keyCycleBtn = document.getElementById("keyCycleBtn");
           const soundCycleBtn = document.getElementById("soundCycleBtn");
           const modeCycleBtn = document.getElementById("modeCycleBtn");
 
           if (keyCycleBtn) {
-            keyCycleBtn.addEventListener("click", () => {
+            onTap(keyCycleBtn, () => {
               state.rootKey = (state.rootKey + 1) % 12;
               glideStickOnly();
               wakeAudio();
@@ -2262,7 +2289,7 @@
           }
 
           if (soundCycleBtn) {
-            soundCycleBtn.addEventListener("click", () => {
+            onTap(soundCycleBtn, () => {
               state.soundIdx = (state.soundIdx + 1) % SOUNDS.length;
               refreshLabels();
               if (state.activeDeg >= 0) {
@@ -2275,7 +2302,7 @@
           }
 
           if (modeCycleBtn) {
-            modeCycleBtn.addEventListener("click", () => {
+            onTap(modeCycleBtn, () => {
               state.modeIdx = (state.modeIdx + 1) % MODE_KEYS.length;
               glideStickOnly();
               wakeAudio();
@@ -2284,7 +2311,7 @@
 
           const holdBtn = document.getElementById("holdBtn");
           if (holdBtn) {
-            holdBtn.addEventListener("click", () => {
+            onTap(holdBtn, () => {
               state.hold = !state.hold;
               holdBtn.classList.toggle("on-amber", state.hold);
               if (!state.hold) stopChord(false, true);
@@ -2294,7 +2321,7 @@
 
           const stopBtn = document.getElementById("stopBtn");
           if (stopBtn) {
-            stopBtn.addEventListener("click", () => {
+            onTap(stopBtn, () => {
               state.hold = false;
               if (holdBtn) holdBtn.classList.remove("on-amber");
               stopChord(true, true);
@@ -2328,7 +2355,7 @@
           const rndBtn = document.getElementById("rndBtn");
 
           if (drumBtn) {
-            drumBtn.addEventListener("click", () => {
+            onTap(drumBtn, () => {
               state.drumOn = !state.drumOn;
               drumBtn.classList.toggle("on-emerald", state.drumOn);
               wakeAudio();
@@ -2336,7 +2363,7 @@
           }
 
           if (genreBtn) {
-            genreBtn.addEventListener("click", () => {
+            onTap(genreBtn, () => {
               state.genreIdx = (state.genreIdx + 1) % GENRES.length;
               state.rndPat = null;
               genreBtn.textContent = GENRES[state.genreIdx].name;
@@ -2346,7 +2373,7 @@
           }
 
           if (rndBtn) {
-            rndBtn.addEventListener("click", () => {
+            onTap(rndBtn, () => {
               const base = GENRES[state.genreIdx];
               state.rndPat = {
                 kick: base.kick.map((v, i) => (i === 0 ? 1 : (Math.random() > 0.72 ? 1 - v : v))),
@@ -2364,7 +2391,7 @@
           const clrLoopBtn = document.getElementById("clrLoopBtn");
 
           if (loopBtn) {
-            loopBtn.addEventListener("click", () => {
+            onTap(loopBtn, () => {
               if (state.loopState === "IDLE") {
                 state.loopEvents = [];
                 state.loopStep64 = 0;
@@ -2388,7 +2415,7 @@
           }
 
           if (clrLoopBtn) {
-            clrLoopBtn.addEventListener("click", () => {
+            onTap(clrLoopBtn, () => {
               state.loopEvents = [];
               state.loopState = "IDLE";
               if (loopBtn) loopBtn.classList.remove("on-emerald", "is-recording");
