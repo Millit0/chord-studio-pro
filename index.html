@@ -1774,7 +1774,7 @@
           }
         }
 
-        document.addEventListener("touchstart", preventTelegramPull, { passive: false });
+        // Only block touchmove pull/scroll; never block touchstart so all buttons/links fire clicks normally
         document.addEventListener("touchmove", preventTelegramPull, { passive: false });
         window.addEventListener("touchmove", preventTelegramPull, { passive: false });
       }
