@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07090e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="MILLITO // CHORD STUDIO PRO — Interactive Web Audio Synthesizer, Chord Matrix & Groove Console" />
+<title>MILLITO // CHORD STUDIO PRO</title>
+<style>
+  :root {
+    --bg-void: #07090e;
+    --bg-panel: #131926;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-main: #f3f6fc;
+    --text-muted: #8b96ad;
+    --text-dim: #5c667d;
+    --accent-cyan: #22d3ee;
+    --accent-violet: #a78bfa;
+    --accent-amber: #fbbf24;
+    --accent-emerald: #34d399;
+    --accent-rose: #fb7185;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    touch-action: none;
+    background: #07090e;
+    background: radial-gradient(circle at 50% -15%, #19243b 0%, var(--bg-void) 68%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  .studio-shell {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)) 10px;
+    display: grid;
+    grid-template-rows: auto minmax(118px, 24dvh) auto minmax(88px, 15dvh) minmax(136px, 24dvh);
+    gap: 7px;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, rgba(25, 33, 51, 0.92) 0%, rgba(15, 20, 32, 0.96) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    padding-left: 4px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--accent-cyan);
+    white-space: nowrap;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  select.studio-select,
+  button.ctrl-btn,
+  a.support-btn {
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+
+  select.studio-select:focus,
+  button.ctrl-btn:focus,
+  a.support-btn:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+  }
+
+  button.ctrl-btn.active {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.16);
+    color: var(--accent-cyan);
+  }
+
+  button.ctrl-btn.rec-active {
+    border-color: var(--accent-rose);
+    background: rgba(251, 113, 133, 0.22);
+    color: #fecdd3;
+  }
+
+  a.support-btn {
+    border-color: rgba(251, 191, 36, 0.55);
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(167, 139, 250, 0.18));
+    color: #fde68a;
+  }
+
+  .bpm-box {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+
+  .bpm-step {
+    width: 22px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bpm-val {
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-emerald);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .support-fallback {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    font-size: 10px;
+    color: #fef3c7;
+  }
+
+  .support-fallback.open {
+    display: flex;
+  }
+
+  .support-fallback a {
+    color: var(--accent-amber);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .monitor-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .monitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 3;
+  }
+
+  .mode-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mode-tab {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(10, 14, 23, 0.72);
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: rgba(167, 139, 250, 0.22);
+    border-color: var(--accent-violet);
+    color: #ede9fe;
+  }
+
+  .cam-media-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-action {
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(10, 14, 23, 0.78);
+    color: var(--text-main);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+
+  .mini-action.active {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+  }
+
+  .mini-action.recording {
+    border-color: var(--accent-rose);
+    background: rgba(251, 113, 133, 0.24);
+    color: #ffe4e6;
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 76px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #080b12;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  canvas#vizCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .monitor-badge {
+    position: absolute;
+    left: 8px;
+    bottom: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(7, 9, 14, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+
+  .monitor-badge.error {
+    color: #fda4af;
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+
+  .groove-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .groove-left,
+  .groove-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .step-dots {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    width: 76px;
+  }
+
+  .step-dot {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .step-dot.on {
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+  }
+
+  .play-top-row {
+    display: grid;
+    grid-template-columns: 108px 1fr;
+    gap: 7px;
+    min-height: 0;
+  }
+
+  .stick-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .stick-ring {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.14), rgba(9, 13, 21, 0.92));
+  }
+
+  .stick-tag {
+    position: absolute;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+
+  .stick-tag.n { top: 4px; left: 50%; transform: translateX(-50%); }
+  .stick-tag.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+  .stick-tag.w { left: 5px; top: 50%; transform: translateY(-50%); }
+  .stick-tag.e { right: 5px; top: 50%; transform: translateY(-50%); }
+
+  .stick-tag.active-dir {
+    color: var(--accent-amber);
+  }
+
+  .stick-knob {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c4b5fd 38%, #6d28d9 100%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 12px rgba(167, 139, 250, 0.45);
+    pointer-events: none;
+  }
+
+  .melody-matrix {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .mel-pad {
+    position: relative;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.12) 0%, rgba(15, 23, 38, 0.92) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .mel-pad .note-lbl {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-main);
+    pointer-events: none;
+  }
+
+  .mel-pad .deg-lbl {
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--accent-emerald);
+    pointer-events: none;
+  }
+
+  .mel-pad.is-active,
+  .mel-pad[data-active="true"] {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.65) !important;
+    transform: translateY(1px) scale(0.985) !important;
+  }
+
+  .mel-pad.is-active .note-lbl,
+  .mel-pad[data-active="true"] .note-lbl,
+  .mel-pad.is-active .deg-lbl,
+  .mel-pad[data-active="true"] .deg-lbl {
+    color: #04130d !important;
+  }
+
+  .chord-matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 6px;
+    padding: 7px;
+    min-height: 0;
+  }
+
+  .chord-pad {
+    --pad-color: #22d3ee;
+    --pad-glow: rgba(34, 211, 238, 0.55);
+    position: relative;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: linear-gradient(165deg, rgba(34, 211, 238, 0.14) 0%, #0c101a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .chord-pad[data-idx="0"] { --pad-color: #22d3ee; --pad-glow: rgba(34, 211, 238, 0.6); border-color: rgba(34, 211, 238, 0.38); background: linear-gradient(165deg, rgba(34, 211, 238, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="1"] { --pad-color: #a78bfa; --pad-glow: rgba(167, 139, 250, 0.6); border-color: rgba(167, 139, 250, 0.38); background: linear-gradient(165deg, rgba(167, 139, 250, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="2"] { --pad-color: #34d399; --pad-glow: rgba(52, 211, 153, 0.6); border-color: rgba(52, 211, 153, 0.38); background: linear-gradient(165deg, rgba(52, 211, 153, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="3"] { --pad-color: #fbbf24; --pad-glow: rgba(251, 191, 36, 0.6); border-color: rgba(251, 191, 36, 0.38); background: linear-gradient(165deg, rgba(251, 191, 36, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="4"] { --pad-color: #60a5fa; --pad-glow: rgba(96, 165, 250, 0.6); border-color: rgba(96, 165, 250, 0.38); background: linear-gradient(165deg, rgba(96, 165, 250, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="5"] { --pad-color: #f472b6; --pad-glow: rgba(244, 114, 182, 0.6); border-color: rgba(244, 114, 182, 0.38); background: linear-gradient(165deg, rgba(244, 114, 182, 0.15) 0%, #0c101a 100%); }
+  .chord-pad[data-idx="6"] { --pad-color: #fb7185; --pad-glow: rgba(251, 113, 133, 0.6); border-color: rgba(251, 113, 133, 0.38); background: linear-gradient(165deg, rgba(251, 113, 133, 0.15) 0%, #0c101a 100%); }
+
+  .chord-num {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+
+  .chord-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    pointer-events: none;
+  }
+
+  .chord-mod-tag {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pad-color);
+    pointer-events: none;
+  }
+
+  .chord-pad.is-active,
+  .chord-pad[data-active="true"] {
+    background: var(--pad-color) !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 22px var(--pad-glow), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    transform: translateY(1px) scale(0.982) !important;
+  }
+
+  .chord-pad.is-active .chord-name,
+  .chord-pad[data-active="true"] .chord-name,
+  .chord-pad.is-active .chord-num,
+  .chord-pad[data-active="true"] .chord-num,
+  .chord-pad.is-active .chord-mod-tag,
+  .chord-pad[data-active="true"] .chord-mod-tag {
+    color: #070a10 !important;
+  }
+
+  .chord-pad.chord-spacer {
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(12, 16, 26, 0.55);
+    cursor: default;
+  }
+
+  .spacer-title {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .spacer-sub {
+    font-size: 8px;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="studio-shell" id="studioShell">
+  <header class="panel top-bar">
+    <div class="brand-block">
+      <span class="brand-title">MILLITO // CHORD STUDIO PRO</span>
+      <span class="brand-sub" id="statusSub">READY · 122 BPM</span>
+    </div>
+
+    <div class="top-controls">
+      <select id="keySelect" class="studio-select" aria-label="Root Key">
+        <option value="0">C</option>
+        <option value="1">C#</option>
+        <option value="2">D</option>
+        <option value="3">D#</option>
+        <option value="4">E</option>
+        <option value="5">F</option>
+        <option value="6">F#</option>
+        <option value="7">G</option>
+        <option value="8">G#</option>
+        <option value="9" selected>A</option>
+        <option value="10">A#</option>
+        <option value="11">B</option>
+      </select>
+
+      <select id="modeSelect" class="studio-select" aria-label="Scale Mode">
+        <option value="minor" selected>MIN</option>
+        <option value="major">MAJ</option>
+        <option value="dorian">DOR</option>
+        <option value="phrygian">PHR</option>
+        <option value="lydian">LYD</option>
+        <option value="mixolydian">MIX</option>
+      </select>
+
+      <div class="bpm-box">
+        <button type="button" class="bpm-step" id="bpmDown" aria-label="Decrease BPM">−</button>
+        <span class="bpm-val" id="bpmDisplay">122</span>
+        <button type="button" class="bpm-step" id="bpmUp" aria-label="Increase BPM">+</button>
+      </div>
+
+      <button type="button" class="ctrl-btn" id="midiBtn">MIDI</button>
+
+      <a
+        id="supportLink"
+        class="support-btn"
+        href="https://reymit.ir/milito"
+        target="_blank"
+        rel="noopener noreferrer"
+      >SUPPORT</a>
+    </div>
+  </header>
+
+  <div class="support-fallback" id="supportFallback">
+    <span>Support link: <a href="https://reymit.ir/milito" target="_blank" rel="noopener noreferrer">reymit.ir/milito</a></span>
+    <div style="display:flex;gap:5px;">
+      <button type="button" class="mini-action" id="copySupportBtn">COPY</button>
+      <button type="button" class="mini-action" id="closeFallbackBtn">CLOSE</button>
+    </div>
+  </div>
+
+  <section class="panel monitor-card">
+    <div class="monitor-header">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-viz="ROLL">ROLL</button>
+        <button type="button" class="mode-tab" data-viz="WAVE">WAVE</button>
+        <button type="button" class="mode-tab" data-viz="SPEC">SPEC</button>
+        <button type="button" class="mode-tab" data-viz="CAM">CAM</button>
+      </div>
+
+      <div class="cam-media-actions">
+        <button type="button" class="mini-action" id="camFacingBtn">FRONT</button>
+        <button type="button" class="mini-action" id="camFxBtn">FX: ON</button>
+        <button type="button" class="mini-action" id="recBtn">REC</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage" id="canvasStage">
+      <canvas id="vizCanvas"></canvas>
+      <div class="monitor-badge" id="monitorBadge">ENGINE STANDBY</div>
+    </div>
+  </section>
+
+  <section class="panel groove-bar">
+    <div class="groove-left">
+      <button type="button" class="ctrl-btn" id="drumToggleBtn">DRUMS</button>
+      <select id="genreSelect" class="studio-select" aria-label="Drum Genre">
+        <option value="prog_house">PROG HOUSE</option>
+        <option value="mel_techno">MEL TECHNO</option>
+        <option value="electro">ELECTRO</option>
+        <option value="trap">TRAP</option>
+        <option value="lofi">LO-FI</option>
+        <option value="ambient">AMBIENT</option>
+      </select>
+      <button type="button" class="ctrl-btn" id="rndGrooveBtn">RND</button>
+    </div>
+
+    <div class="step-dots" id="stepDots" aria-hidden="true"></div>
+
+    <div class="groove-right">
+      <button type="button" class="ctrl-btn" id="loopRecBtn">L-REC</button>
+      <button type="button" class="ctrl-btn" id="loopPlayBtn">L-PLAY</button>
+      <button type="button" class="ctrl-btn" id="loopClrBtn">CLR</button>
+    </div>
+  </section>
+
+  <section class="play-top-row">
+    <div class="panel stick-box" id="stickPad">
+      <div class="stick-ring">
+        <span class="stick-tag n" id="tag9">9TH</span>
+        <span class="stick-tag s" id="tagMin">MIN</span>
+        <span class="stick-tag w" id="tag7">7TH</span>
+        <span class="stick-tag e" id="tagSus">SUS4</span>
+        <div class="stick-knob" id="stickKnob"></div>
+      </div>
+    </div>
+
+    <div class="panel melody-matrix" id="melodyMatrix"></div>
+  </section>
+
+  <section class="panel chord-matrix" id="chordMatrix"></section>
+</div>
+
+<video id="camVideo" playsinline autoplay muted style="display:none;"></video>
+
+<script>
+(function() {
+  "use strict";
+
+  var SUPPORT_URL = "https://reymit.ir/milito";
+  var NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var SCALES = {
+    minor:      [0, 2, 3, 5, 7, 8, 10],
+    major:      [0, 2, 4, 5, 7, 9, 11],
+    dorian:     [0, 2, 3, 5, 7, 9, 10],
+    phrygian:   [0, 1, 3, 5, 7, 8, 10],
+    lydian:     [0, 2, 4, 6, 7, 9, 11],
+    mixolydian: [0, 2, 4, 5, 7, 9, 10]
+  };
+
+  var DRUM_PATTERNS = {
+    prog_house: {
+      kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+      hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
+    },
+    mel_techno: {
+      kick:  [1,0,0,0, 1,0,0,1, 1,0,0,0, 1,0,1,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1]
+    },
+    electro: {
+      kick:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 0,1,0,0],
+      snare: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0]
+    },
+    trap: {
+      kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,1,0,0],
+      snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,1],
+      hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1]
+    },
+    lofi: {
+      kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
+    },
+    ambient: {
+      kick:  [1,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
+      snare: [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+      hat:   [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0]
+    }
+  };
+
+  var state = {
+    root: 9,
+    mode: "minor",
+    bpm: 122,
+    vizMode: "ROLL",
+    camFacing: "user",
+    camFx: true,
+    camActive: false,
+    camError: "",
+    activeChords: {},
+    activeMelody: {},
+    chordVoice: null,
+    stickMod: "NONE",
+    stickPitchRatio: 1.0,
+    drumsOn: false,
+    genre: "prog_house",
+    customPattern: null,
+    step16: 0,
+    loopRec: false,
+    loopPlay: false,
+    loopStartTime: 0,
+    loopEvents: [],
+    midiAccess: null,
+    midiEnabled: false,
+    recording: false,
+    mediaRecorder: null,
+    recChunks: [],
+    recMime: "",
+    trailPoints: []
+  };
+
+  var keySelect = document.getElementById("keySelect");
+  var modeSelect = document.getElementById("modeSelect");
+  var bpmDisplay = document.getElementById("bpmDisplay");
+  var bpmDown = document.getElementById("bpmDown");
+  var bpmUp = document.getElementById("bpmUp");
+  var midiBtn = document.getElementById("midiBtn");
+  var supportLink = document.getElementById("supportLink");
+  var supportFallback = document.getElementById("supportFallback");
+  var copySupportBtn = document.getElementById("copySupportBtn");
+  var closeFallbackBtn = document.getElementById("closeFallbackBtn");
+  var statusSub = document.getElementById("statusSub");
+  var monitorBadge = document.getElementById("monitorBadge");
+  var vizCanvas = document.getElementById("vizCanvas");
+  var canvasStage = document.getElementById("canvasStage");
+  var camVideo = document.getElementById("camVideo");
+  var camFacingBtn = document.getElementById("camFacingBtn");
+  var camFxBtn = document.getElementById("camFxBtn");
+  var recBtn = document.getElementById("recBtn");
+  var drumToggleBtn = document.getElementById("drumToggleBtn");
+  var genreSelect = document.getElementById("genreSelect");
+  var rndGrooveBtn = document.getElementById("rndGrooveBtn");
+  var stepDotsEl = document.getElementById("stepDots");
+  var loopRecBtn = document.getElementById("loopRecBtn");
+  var loopPlayBtn = document.getElementById("loopPlayBtn");
+  var loopClrBtn = document.getElementById("loopClrBtn");
+  var stickPad = document.getElementById("stickPad");
+  var stickKnob = document.getElementById("stickKnob");
+  var melodyMatrix = document.getElementById("melodyMatrix");
+  var chordMatrix = document.getElementById("chordMatrix");
+
+  var stepDots = [];
+  for (var i = 0; i < 8; i++) {
+    var d = document.createElement("div");
+    d.className = "step-dot";
+    stepDotsEl.appendChild(d);
+    stepDots.push(d);
+  }
+
+  var melodyPads = [];
+  for (var mIdx = 0; mIdx < 5; mIdx++) {
+    var mPad = document.createElement("div");
+    mPad.className = "mel-pad";
+    mPad.dataset.melIdx = String(mIdx);
+    mPad.innerHTML = '<span class="note-lbl">--</span><span class="deg-lbl">M' + (mIdx + 1) + '</span>';
+    melodyMatrix.appendChild(mPad);
+    melodyPads.push(mPad);
+  }
+
+  var chordPads = [];
+  for (var slot = 0; slot < 8; slot++) {
+    if (slot < 7) {
+      var cPad = document.createElement("div");
+      cPad.className = "chord-pad";
+      cPad.dataset.idx = String(slot);
+      cPad.dataset.deg = String(slot);
+      cPad.innerHTML = '<span class="chord-num">' + (slot + 1) + '</span><span class="chord-name">--</span><span class="chord-mod-tag">CHORD</span>';
+      chordMatrix.appendChild(cPad);
+      chordPads.push(cPad);
+    } else {
+      var spacer = document.createElement("div");
+      spacer.className = "chord-pad chord-spacer";
+      spacer.innerHTML = '<span class="spacer-title">SLIDE &amp; STICK</span><span class="spacer-sub" id="activeModLabel">MOD: FLAT</span>';
+      chordMatrix.appendChild(spacer);
+    }
+  }
+
+  var audioCtx = null;
+  var masterGain = null;
+  var analyser = null;
+  var mediaStreamDest = null;
+  var activeStream = null;
+  var camToken = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx({ latencyHint: "interactive" });
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.78;
+
+      var compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.ratio.value = 4;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+
+      if (audioCtx.createMediaStreamDestination) {
+        mediaStreamDest = audioCtx.createMediaStreamDestination();
+      }
+
+      masterGain.connect(compressor);
+      compressor.connect(analyser);
+      compressor.connect(audioCtx.destination);
+      if (mediaStreamDest) {
+        compressor.connect(mediaStreamDest);
+      }
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function() {});
+    }
+    return audioCtx;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function getScaleMidis(baseMidi) {
+    var base = baseMidi || 48;
+    var intervals = SCALES[state.mode] || SCALES.minor;
+    var notes = [];
+    for (var oct = 0; oct < 2; oct++) {
+      for (var k = 0; k < intervals.length; k++) {
+        notes.push(base + state.root + oct * 12 + intervals[k]);
+      }
+    }
+    return notes;
+  }
+
+  function buildChordMidis(deg) {
+    var scale = getScaleMidis(48);
+    var rootMidi = scale[deg % 7];
+    var thirdMidi = scale[(deg + 2) % scale.length];
+    var fifthMidi = scale[(deg + 4) % scale.length];
+    var seventhMidi = scale[(deg + 6) % scale.length];
+    var ninthMidi = scale[(deg + 8) % scale.length];
+
+    if (state.stickMod === "MIN") return [rootMidi, rootMidi + 3, fifthMidi];
+    if (state.stickMod === "SUS4") return [rootMidi, rootMidi + 5, fifthMidi];
+    if (state.stickMod === "7TH") return [rootMidi, thirdMidi, fifthMidi, seventhMidi];
+    if (state.stickMod === "9TH") return [rootMidi, thirdMidi, fifthMidi, ninthMidi];
+    return [rootMidi, thirdMidi, fifthMidi];
+  }
+
+  function formatChordLabel(deg) {
+    var scale = getScaleMidis(48);
+    var noteName = NOTE_NAMES[scale[deg % 7] % 12];
+    var thirdSemi = (scale[(deg + 2) % scale.length] - scale[deg % 7] + 12) % 12;
+    var suffix = thirdSemi === 3 ? "m" : "";
+    if (state.stickMod === "MIN") suffix = "m";
+    else if (state.stickMod === "SUS4") suffix = "sus4";
+    else if (state.stickMod === "7TH") suffix += "7";
+    else if (state.stickMod === "9TH") suffix += "9";
+    return noteName + suffix;
+  }
+
+  function refreshLabels() {
+    var melScale = getScaleMidis(60);
+    melodyPads.forEach(function(pad, idx) {
+      var m = melScale[idx] || 60;
+      var lbl = pad.querySelector(".note-lbl");
+      if (lbl) lbl.textContent = NOTE_NAMES[m % 12];
+    });
+    chordPads.forEach(function(pad) {
+      var deg = Number(pad.dataset.deg);
+      var nameEl = pad.querySelector(".chord-name");
+      var modEl = pad.querySelector(".chord-mod-tag");
+      if (nameEl) nameEl.textContent = formatChordLabel(deg);
+      if (modEl) modEl.textContent = state.stickMod === "NONE" ? "CHORD" : state.stickMod;
+    });
+    var modLbl = document.getElementById("activeModLabel");
+    if (modLbl) modLbl.textContent = "MOD: " + (state.stickMod === "NONE" ? "FLAT" : state.stickMod);
+    statusSub.textContent = "READY · " + state.bpm + " BPM";
+  }
+
+  function stopChordVoice() {
+    if (!state.chordVoice || !audioCtx) return;
+    var now = audioCtx.currentTime;
+    var gain = state.chordVoice.gain;
+    var oscs = state.chordVoice.oscs;
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0.0001, now, 0.025);
+      oscs.forEach(function(o) {
+        try { o.stop(now + 0.14); } catch (e) {}
+      });
+    } catch (e) {}
+    state.chordVoice = null;
+  }
+
+  function startOrMorphChord(deg, fromLoop) {
+    var ctx = ensureAudio();
+    var now = ctx.currentTime;
+    var midis = buildChordMidis(deg);
+    var freqs = midis.map(function(m) { return midiToFreq(m) * state.stickPitchRatio; });
+
+    if (state.chordVoice && state.chordVoice.oscs.length === freqs.length) {
+      state.chordVoice.oscs.forEach(function(osc, idx) {
+        osc.frequency.cancelScheduledValues(now);
+        osc.frequency.setTargetAtTime(freqs[idx], now, 0.022);
+      });
+      state.chordVoice.deg = deg;
+    } else {
+      stopChordVoice();
+      var voiceGain = ctx.createGain();
+      voiceGain.gain.setValueAtTime(0.0001, now);
+      voiceGain.gain.linearRampToValueAtTime(0.14, now + 0.018);
+
+      var filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, now);
+
+      var oscs = freqs.map(function(f, idx) {
+        var osc = ctx.createOscillator();
+        osc.type = idx === 0 ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(f, now);
+        osc.connect(filter);
+        osc.start(now);
+        return osc;
+      });
+
+      filter.connect(voiceGain);
+      voiceGain.connect(masterGain);
+      state.chordVoice = { deg: deg, oscs: oscs, gain: voiceGain, filter: filter };
+    }
+
+    pushTrail(deg / 6, 0.72, "#22d3ee");
+    if (!fromLoop && state.loopRec) {
+      recordLoopEvent({ type: "chord", deg: deg });
+    }
+    sendMidiChord(midis, true);
+  }
+
+  function updateStickPitchOnly() {
+    if (!state.chordVoice || !audioCtx) return;
+    var now = audioCtx.currentTime;
+    var midis = buildChordMidis(state.chordVoice.deg);
+    midis.forEach(function(m, idx) {
+      if (state.chordVoice.oscs[idx]) {
+        var targetF = midiToFreq(m) * state.stickPitchRatio;
+        state.chordVoice.oscs[idx].frequency.setTargetAtTime(targetF, now, 0.02);
+      }
+    });
+  }
+
+  function triggerMelodyNote(melIdx, fromLoop) {
+    var ctx = ensureAudio();
+    var now = ctx.currentTime;
+    var scale = getScaleMidis(60);
+    var midi = scale[melIdx % scale.length];
+    var freq = midiToFreq(midi) * state.stickPitchRatio;
+
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+
+    var sub = ctx.createOscillator();
+    sub.type = "triangle";
+    sub.frequency.setValueAtTime(freq * 2, now);
+
+    var env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.18, now + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+    osc.connect(env);
+    sub.connect(env);
+    env.connect(masterGain);
+
+    osc.start(now);
+    sub.start(now);
+    osc.stop(now + 0.36);
+    sub.stop(now + 0.36);
+
+    pushTrail(melIdx / 4, 0.32, "#34d399");
+    if (!fromLoop && state.loopRec) {
+      recordLoopEvent({ type: "melody", melIdx: melIdx });
+    }
+  }
+
+  function ctxOsc(now, type) {
+    var o = audioCtx.createOscillator();
+    o.type = type;
+    o.start(now);
+    return o;
+  }
+
+  function triggerDrumHit(kind) {
+    if (!audioCtx || !masterGain) return;
+    var now = audioCtx.currentTime;
+
+    if (kind === "kick") {
+      var osc = ctxOsc(now, "sine");
+      osc.frequency.setValueAtTime(135, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.35, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.stop(now + 0.17);
+    } else if (kind === "snare") {
+      var osc2 = ctxOsc(now, "triangle");
+      osc2.frequency.setValueAtTime(210, now);
+      osc2.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+      var g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.16, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc2.connect(g2);
+      g2.connect(masterGain);
+      osc2.stop(now + 0.11);
+    } else if (kind === "hat") {
+      var osc3 = ctxOsc(now, "square");
+      osc3.frequency.setValueAtTime(6800, now);
+      var hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(5200, now);
+      var g3 = audioCtx.createGain();
+      g3.gain.setValueAtTime(0.045, now);
+      g3.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc3.connect(hp);
+      hp.connect(g3);
+      g3.connect(masterGain);
+      osc3.stop(now + 0.05);
+    }
+  }
+
+  var clockTimer = null;
+  function getLoopDurationSec() {
+    return (60 / state.bpm) * 16;
+  }
+
+  function recordLoopEvent(ev) {
+    var dur = getLoopDurationSec();
+    if (!state.loopStartTime) state.loopStartTime = performance.now();
+    var elapsedSec = ((performance.now() - state.loopStartTime) / 1000) % dur;
+    state.loopEvents.push({ type: ev.type, deg: ev.deg, melIdx: ev.melIdx, offsetSec: elapsedSec });
+  }
+
+  function startClock() {
+    if (clockTimer) clearInterval(clockTimer);
+    var stepMs = (60 / state.bpm / 4) * 1000;
+    clockTimer = setInterval(function() {
+      var idx16 = state.step16 % 16;
+      var dotIdx = idx16 % 8;
+      stepDots.forEach(function(d, idx) {
+        d.classList.toggle("on", idx === dotIdx && state.drumsOn);
+      });
+
+      if (state.drumsOn) {
+        ensureAudio();
+        var pat = state.customPattern || DRUM_PATTERNS[state.genre] || DRUM_PATTERNS.prog_house;
+        if (pat.kick[idx16]) triggerDrumHit("kick");
+        if (pat.snare[idx16]) triggerDrumHit("snare");
+        if (pat.hat[idx16]) triggerDrumHit("hat");
+      }
+
+      if (state.loopPlay && state.loopEvents.length > 0) {
+        var dur = getLoopDurationSec();
+        var stepSec = 60 / state.bpm / 4;
+        var nowSec = (((performance.now() - state.loopStartTime) / 1000) % dur + dur) % dur;
+        state.loopEvents.forEach(function(ev) {
+          var diff = nowSec - ev.offsetSec;
+          if (diff < 0) diff += dur;
+          if (diff < stepSec) {
+            if (ev.type === "chord") startOrMorphChord(ev.deg, true);
+            if (ev.type === "melody") triggerMelodyNote(ev.melIdx, true);
+          }
+        });
+      }
+
+      state.step16 = (state.step16 + 1) % 16;
+    }, stepMs);
+  }
+
+  startClock();
+
+  function forceReflow(el) {
+    void el.offsetWidth;
+  }
+
+  function setChordPadVisual(deg, active) {
+    chordPads.forEach(function(pad) {
+      var match = active && Number(pad.dataset.deg) === deg;
+      pad.classList.toggle("is-active", match);
+      if (match) {
+        pad.setAttribute("data-active", "true");
+        forceReflow(pad);
+      } else {
+        pad.removeAttribute("data-active");
+      }
+    });
+  }
+
+  function setMelodyPadVisual(melIdx, active) {
+    melodyPads.forEach(function(pad) {
+      var match = active && Number(pad.dataset.melIdx) === melIdx;
+      pad.classList.toggle("is-active", match);
+      if (match) {
+        pad.setAttribute("data-active", "true");
+        forceReflow(pad);
+      } else {
+        pad.removeAttribute("data-active");
+      }
+    });
+  }
+
+  function findChordPadAtPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    if (!el) return null;
+    var pad = el.closest(".chord-pad:not(.chord-spacer)");
+    return pad ? Number(pad.dataset.deg) : null;
+  }
+
+  function findMelodyPadAtPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    if (!el) return null;
+    var pad = el.closest(".mel-pad");
+    return pad ? Number(pad.dataset.melIdx) : null;
+  }
+
+  function getActiveValues(obj) {
+    return Object.keys(obj).map(function(k) { return obj[k]; });
+  }
+
+  chordMatrix.addEventListener("pointerdown", function(e) {
+    var padEl = e.target.closest(".chord-pad:not(.chord-spacer)");
+    if (!padEl) return;
+    e.preventDefault();
+    var deg = Number(padEl.dataset.deg);
+    setChordPadVisual(deg, true);
+    state.activeChords[e.pointerId] = deg;
+    try { chordMatrix.setPointerCapture(e.pointerId); } catch (err) {}
+    startOrMorphChord(deg, false);
+  }, { passive: false });
+
+  chordMatrix.addEventListener("pointermove", function(e) {
+    if (!(e.pointerId in state.activeChords)) return;
+    var prevDeg = state.activeChords[e.pointerId];
+    var nextDeg = findChordPadAtPoint(e.clientX, e.clientY);
+    if (nextDeg !== null && nextDeg !== prevDeg) {
+      state.activeChords[e.pointerId] = nextDeg;
+      setChordPadVisual(nextDeg, true);
+      startOrMorphChord(nextDeg, false);
+    }
+  }, { passive: false });
+
+  function releaseChordPointer(e) {
+    if (!(e.pointerId in state.activeChords)) return;
+    delete state.activeChords[e.pointerId];
+    var vals = getActiveValues(state.activeChords);
+    if (vals.length === 0) {
+      setChordPadVisual(-1, false);
+      stopChordVoice();
+    } else {
+      var remaining = vals[vals.length - 1];
+      setChordPadVisual(remaining, true);
+      startOrMorphChord(remaining, false);
+    }
+  }
+
+  chordMatrix.addEventListener("pointerup", releaseChordPointer);
+  chordMatrix.addEventListener("pointercancel", releaseChordPointer);
+
+  melodyMatrix.addEventListener("pointerdown", function(e) {
+    var padEl = e.target.closest(".mel-pad");
+    if (!padEl) return;
+    e.preventDefault();
+    var melIdx = Number(padEl.dataset.melIdx);
+    setMelodyPadVisual(melIdx, true);
+    state.activeMelody[e.pointerId] = melIdx;
+    try { melodyMatrix.setPointerCapture(e.pointerId); } catch (err) {}
+    triggerMelodyNote(melIdx, false);
+  }, { passive: false });
+
+  melodyMatrix.addEventListener("pointermove", function(e) {
+    if (!(e.pointerId in state.activeMelody)) return;
+    var prevIdx = state.activeMelody[e.pointerId];
+    var nextIdx = findMelodyPadAtPoint(e.clientX, e.clientY);
+    if (nextIdx !== null && nextIdx !== prevIdx) {
+      state.activeMelody[e.pointerId] = nextIdx;
+      setMelodyPadVisual(nextIdx, true);
+      triggerMelodyNote(nextIdx, false);
+    }
+  }, { passive: false });
+
+  function releaseMelodyPointer(e) {
+    if (!(e.pointerId in state.activeMelody)) return;
+    delete state.activeMelody[e.pointerId];
+    var vals = getActiveValues(state.activeMelody);
+    if (vals.length === 0) {
+      setMelodyPadVisual(-1, false);
+    } else {
+      setMelodyPadVisual(vals[vals.length - 1], true);
+    }
+  }
+
+  melodyMatrix.addEventListener("pointerup", releaseMelodyPointer);
+  melodyMatrix.addEventListener("pointercancel", releaseMelodyPointer);
+
+  var stickPointerId = null;
+  function updateStickFromPoint(clientX, clientY) {
+    var rect = stickPad.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var maxR = 24;
+    var dx = clientX - cx;
+    var dy = clientY - cy;
+    var dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+
+    stickKnob.style.transform = "translate(calc(-50% + " + dx.toFixed(1) + "px), calc(-50% + " + dy.toFixed(1) + "px))";
+
+    var mod = "NONE";
+    if (Math.hypot(dx, dy) > 8) {
+      if (Math.abs(dy) > Math.abs(dx)) {
+        mod = dy < 0 ? "9TH" : "MIN";
+      } else {
+        mod = dx < 0 ? "7TH" : "SUS4";
+      }
+    }
+
+    document.getElementById("tag9").classList.toggle("active-dir", mod === "9TH");
+    document.getElementById("tagMin").classList.toggle("active-dir", mod === "MIN");
+    document.getElementById("tag7").classList.toggle("active-dir", mod === "7TH");
+    document.getElementById("tagSus").classList.toggle("active-dir", mod === "SUS4");
+
+    var prevMod = state.stickMod;
+    state.stickMod = mod;
+    state.stickPitchRatio = 1 + (dx / maxR) * 0.015;
+    refreshLabels();
+
+    if (mod !== prevMod && state.chordVoice) {
+      startOrMorphChord(state.chordVoice.deg, false);
+    } else {
+      updateStickPitchOnly();
+    }
+  }
+
+  function resetStick() {
+    stickPointerId = null;
+    stickKnob.style.transform = "translate(-50%, -50%)";
+    state.stickMod = "NONE";
+    state.stickPitchRatio = 1.0;
+    ["tag9", "tagMin", "tag7", "tagSus"].forEach(function(id) {
+      document.getElementById(id).classList.remove("active-dir");
+    });
+    refreshLabels();
+    if (state.chordVoice) {
+      startOrMorphChord(state.chordVoice.deg, false);
+    }
+  }
+
+  stickPad.addEventListener("pointerdown", function(e) {
+    e.preventDefault();
+    stickPointerId = e.pointerId;
+    try { stickPad.setPointerCapture(e.pointerId); } catch (err) {}
+    updateStickFromPoint(e.clientX, e.clientY);
+  }, { passive: false });
+
+  stickPad.addEventListener("pointermove", function(e) {
+    if (e.pointerId !== stickPointerId) return;
+    updateStickFromPoint(e.clientX, e.clientY);
+  }, { passive: false });
+
+  stickPad.addEventListener("pointerup", function(e) {
+    if (e.pointerId === stickPointerId) resetStick();
+  });
+  stickPad.addEventListener("pointercancel", function(e) {
+    if (e.pointerId === stickPointerId) resetStick();
+  });
+
+  keySelect.addEventListener("change", function() {
+    state.root = Number(keySelect.value);
+    refreshLabels();
+  });
+
+  modeSelect.addEventListener("change", function() {
+    state.mode = modeSelect.value;
+    refreshLabels();
+  });
+
+  function setBpm(nextBpm) {
+    state.bpm = Math.max(60, Math.min(180, nextBpm));
+    bpmDisplay.textContent = String(state.bpm);
+    refreshLabels();
+    startClock();
+  }
+
+  bpmDown.addEventListener("click", function() { setBpm(state.bpm - 1); });
+  bpmUp.addEventListener("click", function() { setBpm(state.bpm + 1); });
+
+  midiBtn.addEventListener("click", function() {
+    if (!navigator.requestMIDIAccess) {
+      monitorBadge.textContent = "WEBMIDI NOT SUPPORTED";
+      return;
+    }
+    navigator.requestMIDIAccess().then(function(access) {
+      state.midiAccess = access;
+      state.midiEnabled = !state.midiEnabled;
+      midiBtn.classList.toggle("active", state.midiEnabled);
+      monitorBadge.textContent = state.midiEnabled ? "WEBMIDI CONNECTED" : "WEBMIDI MUTED";
+    }).catch(function() {
+      monitorBadge.textContent = "WEBMIDI PERMISSION DENIED";
+    });
+  });
+
+  function sendMidiChord(midis, isOn) {
+    if (!state.midiEnabled || !state.midiAccess) return;
+    state.midiAccess.outputs.forEach(function(out) {
+      midis.forEach(function(m) {
+        var note = Math.max(0, Math.min(127, Math.round(m)));
+        out.send([isOn ? 0x90 : 0x80, note, isOn ? 96 : 0]);
+      });
+    });
+  }
+
+  supportLink.addEventListener("click", function() {
+    try {
+      var win = window.open(SUPPORT_URL, "_blank", "noopener,noreferrer");
+      if (!win || win.closed) {
+        supportFallback.classList.add("open");
+      }
+    } catch (e) {
+      supportFallback.classList.add("open");
+    }
+    setTimeout(function() {
+      if (document.hasFocus()) {
+        supportFallback.classList.add("open");
+      }
+    }, 350);
+  });
+
+  copySupportBtn.addEventListener("click", function() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SUPPORT_URL).then(function() {
+        copySupportBtn.textContent = "COPIED";
+        setTimeout(function() { copySupportBtn.textContent = "COPY"; }, 1400);
+      }).catch(function() {
+        copySupportBtn.textContent = "reymit.ir/milito";
+      });
+    } else {
+      copySupportBtn.textContent = "reymit.ir/milito";
+    }
+  });
+
+  closeFallbackBtn.addEventListener("click", function() {
+    supportFallback.classList.remove("open");
+  });
+
+  drumToggleBtn.addEventListener("click", function() {
+    ensureAudio();
+    state.drumsOn = !state.drumsOn;
+    drumToggleBtn.classList.toggle("active", state.drumsOn);
+  });
+
+  genreSelect.addEventListener("change", function() {
+    state.genre = genreSelect.value;
+    state.customPattern = null;
+  });
+
+  rndGrooveBtn.addEventListener("click", function() {
+    function randBool(prob) {
+      var arr = [];
+      for (var k = 0; k < 16; k++) arr.push(Math.random() < prob ? 1 : 0);
+      return arr;
+    }
+    state.customPattern = {
+      kick: randBool(0.32),
+      snare: randBool(0.22),
+      hat: randBool(0.55)
+    };
+    state.customPattern.kick[0] = 1;
+    monitorBadge.textContent = "RANDOM GROOVE GENERATED";
+  });
+
+  loopRecBtn.addEventListener("click", function() {
+    ensureAudio();
+    state.loopRec = !state.loopRec;
+    if (state.loopRec) {
+      state.loopEvents = [];
+      state.loopStartTime = performance.now();
+    }
+    loopRecBtn.classList.toggle("rec-active", state.loopRec);
+  });
+
+  loopPlayBtn.addEventListener("click", function() {
+    ensureAudio();
+    state.loopPlay = !state.loopPlay;
+    if (state.loopPlay) {
+      state.loopStartTime = performance.now();
+    }
+    loopPlayBtn.classList.toggle("active", state.loopPlay);
+  });
+
+  loopClrBtn.addEventListener("click", function() {
+    state.loopRec = false;
+    state.loopPlay = false;
+    state.loopEvents = [];
+    loopRecBtn.classList.remove("rec-active");
+    loopPlayBtn.classList.remove("active");
+    monitorBadge.textContent = "LOOP CLEARED";
+  });
+
+  function stopCameraStream() {
+    if (activeStream) {
+      activeStream.getTracks().forEach(function(t) {
+        try { t.stop(); } catch (e) {}
+      });
+      activeStream = null;
+    }
+    camVideo.srcObject = null;
+    state.camActive = false;
+  }
+
+  async function startCameraStream() {
+    var token = ++camToken;
+    state.camError = "";
+    stopCameraStream();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      state.camError = "CAMERA UNAVAILABLE";
+      monitorBadge.textContent = state.camError;
+      monitorBadge.classList.add("error");
+      return;
+    }
+
+    var constraintsList = [
+      { video: { facingMode: { ideal: state.camFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: state.camFacing }, audio: false },
+      { video: true, audio: false }
+    ];
+
+    for (var cIdx = 0; cIdx < constraintsList.length; cIdx++) {
+      if (token !== camToken) return;
+      try {
+        var stream = await navigator.mediaDevices.getUserMedia(constraintsList[cIdx]);
+        if (token !== camToken) {
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          return;
+        }
+        activeStream = stream;
+        camVideo.srcObject = stream;
+        await new Promise(function(resolve) {
+          if (camVideo.readyState >= 1) return resolve();
+          var onMeta = function() {
+            camVideo.removeEventListener("loadedmetadata", onMeta);
+            resolve();
+          };
+          camVideo.addEventListener("loadedmetadata", onMeta);
+          setTimeout(resolve, 900);
+        });
+        await camVideo.play().catch(function() {});
+        if (token !== camToken) return;
+        state.camActive = true;
+        monitorBadge.classList.remove("error");
+        monitorBadge.textContent = "CAM · " + (state.camFacing === "user" ? "FRONT" : "REAR");
+        return;
+      } catch (err) {
+        state.camError = (err && err.name === "NotAllowedError") ? "CAMERA PERMISSION DENIED" : "CAMERA ERROR";
+      }
+    }
+
+    monitorBadge.textContent = state.camError || "CAMERA UNAVAILABLE";
+    monitorBadge.classList.add("error");
+  }
+
+  document.querySelectorAll(".mode-tab").forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      document.querySelectorAll(".mode-tab").forEach(function(t) { t.classList.remove("active"); });
+      tab.classList.add("active");
+      state.vizMode = tab.dataset.viz;
+      if (state.vizMode === "CAM") {
+        startCameraStream();
+      } else {
+        stopCameraStream();
+        monitorBadge.classList.remove("error");
+        monitorBadge.textContent = "MODE · " + state.vizMode;
+      }
+    });
+  });
+
+  camFacingBtn.addEventListener("click", function() {
+    state.camFacing = state.camFacing === "user" ? "environment" : "user";
+    camFacingBtn.textContent = state.camFacing === "user" ? "FRONT" : "REAR";
+    if (state.vizMode === "CAM") {
+      startCameraStream();
+    }
+  });
+
+  camFxBtn.addEventListener("click", function() {
+    state.camFx = !state.camFx;
+    camFxBtn.textContent = state.camFx ? "FX: ON" : "FX: OFF";
+    camFxBtn.classList.toggle("active", state.camFx);
+  });
+
+  function pickSupportedMime() {
+    var candidates = [
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ];
+    if (typeof MediaRecorder === "undefined") return "";
+    for (var k = 0; k < candidates.length; k++) {
+      if (MediaRecorder.isTypeSupported(candidates[k])) return candidates[k];
+    }
+    return "";
+  }
+
+  recBtn.addEventListener("click", function() {
+    if (!state.recording) {
+      ensureAudio();
+      if (typeof MediaRecorder === "undefined" || !vizCanvas.captureStream) {
+        monitorBadge.textContent = "RECORDING NOT SUPPORTED";
+        return;
+      }
+      var canvasStream = vizCanvas.captureStream(30);
+      var tracks = canvasStream.getVideoTracks().slice();
+      if (mediaStreamDest && mediaStreamDest.stream) {
+        mediaStreamDest.stream.getAudioTracks().forEach(function(t) { tracks.push(t); });
+      }
+      var combined = new MediaStream(tracks);
+      var mime = pickSupportedMime();
+      state.recChunks = [];
+      state.recMime = mime || "video/webm";
+
+      try {
+        state.mediaRecorder = mime
+          ? new MediaRecorder(combined, { mimeType: mime })
+          : new MediaRecorder(combined);
+      } catch (e) {
+        state.mediaRecorder = new MediaRecorder(combined);
+      }
+
+      state.mediaRecorder.ondataavailable = function(ev) {
+        if (ev.data && ev.data.size > 0) {
+          state.recChunks.push(ev.data);
+        }
+      };
+
+      state.mediaRecorder.onstop = async function() {
+        var isMp4 = (state.recMime || "").indexOf("mp4") !== -1;
+        var ext = isMp4 ? "mp4" : "webm";
+        var blob = new Blob(state.recChunks, { type: state.recMime || ("video/" + ext) });
+        var file = new File([blob], "millito-chord-studio." + ext, { type: blob.type });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "MILLITO // CHORD STUDIO PRO" });
+            monitorBadge.textContent = "SHARED ." + ext.toUpperCase();
+            return;
+          } catch (e) {}
+        }
+
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "millito-chord-studio." + ext;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+        monitorBadge.textContent = "SAVED ." + ext.toUpperCase();
+      };
+
+      state.mediaRecorder.start(250);
+      state.recording = true;
+      recBtn.textContent = "STOP";
+      recBtn.classList.add("recording");
+      monitorBadge.textContent = "RECORDING LIVE...";
+    } else {
+      state.recording = false;
+      recBtn.textContent = "REC";
+      recBtn.classList.remove("recording");
+      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+        state.mediaRecorder.stop();
+      }
+    }
+  });
+
+  function pushTrail(normX, normY, color) {
+    state.trailPoints.push({
+      x: normX,
+      y: normY,
+      color: color,
+      ts: performance.now()
+    });
+    if (state.trailPoints.length > 48) {
+      state.trailPoints.shift();
+    }
+  }
+
+  function resizeCanvas() {
+    var rect = canvasStage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.floor(rect.width * dpr));
+    var h = Math.max(1, Math.floor(rect.height * dpr));
+    if (vizCanvas.width !== w || vizCanvas.height !== h) {
+      vizCanvas.width = w;
+      vizCanvas.height = h;
+    }
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function drawFrame(now) {
+    resizeCanvas();
+    var ctx = vizCanvas.getContext("2d");
+    var w = vizCanvas.width;
+    var h = vizCanvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#080c14";
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.vizMode === "CAM") {
+      if (state.camActive && camVideo.readyState >= 2 && camVideo.videoWidth > 0 && camVideo.videoHeight > 0) {
+        var vw = camVideo.videoWidth;
+        var vh = camVideo.videoHeight;
+        var scale = Math.max(w / vw, h / vh);
+        var dw = vw * scale;
+        var dh = vh * scale;
+        var dx = (w - dw) / 2;
+        var dy = (h - dh) / 2;
+
+        ctx.save();
+        if (state.camFacing === "user") {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+        }
+        if (state.camFx && "filter" in ctx) {
+          ctx.filter = "contrast(1.15) saturate(1.25)";
+        }
+        ctx.drawImage(camVideo, dx, dy, dw, dh);
+        ctx.restore();
+
+        if (state.camFx) {
+          var grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, "rgba(34, 211, 238, 0.14)");
+          grad.addColorStop(1, "rgba(167, 139, 250, 0.14)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+      } else {
+        ctx.fillStyle = "#0d1320";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#8b96ad";
+        ctx.font = "700 " + Math.max(11, Math.floor(h * 0.11)) + "px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(state.camError || "INITIALIZING CAMERA...", w / 2, h / 2);
+      }
+    } else if (state.vizMode === "WAVE" && analyser) {
+      var buf = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteTimeDomainData(buf);
+      ctx.lineWidth = Math.max(2, w * 0.004);
+      ctx.strokeStyle = "#22d3ee";
+      ctx.beginPath();
+      for (var i = 0; i < buf.length; i++) {
+        var x = (i / (buf.length - 1)) * w;
+        var y = (buf[i] / 255) * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    } else if (state.vizMode === "SPEC" && analyser) {
+      var bufS = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(bufS);
+      var bars = 40;
+      var gap = 3;
+      var barW = Math.max(3, (w - gap * (bars - 1)) / bars);
+      for (var b = 0; b < bars; b++) {
+        var v = bufS[b] / 255;
+        var bh = Math.max(4, v * h * 0.85);
+        var bx = b * (barW + gap);
+        var by = h - bh;
+        ctx.fillStyle = b % 2 === 0 ? "#a78bfa" : "#22d3ee";
+        ctx.fillRect(bx, by, barW, bh);
+      }
+    } else {
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 1;
+      for (var gx = 1; gx < 7; gx++) {
+        var lx = (gx / 7) * w;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, h);
+        ctx.stroke();
+      }
+      state.trailPoints = state.trailPoints.filter(function(p) { return now - p.ts < 1400; });
+      for (var pIdx = 0; pIdx < state.trailPoints.length; pIdx++) {
+        var p = state.trailPoints[pIdx];
+        var age = (now - p.ts) / 1400;
+        var alpha = Math.max(0, 1 - age);
+        var px = p.x * (w - 36) + 18;
+        var py = p.y * (h - 24) + 12;
+        ctx.beginPath();
+        ctx.arc(px, py, (6 + (1 - age) * 10) * (h / 130), 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  requestAnimationFrame(drawFrame);
+  refreshLabels();
+})();
+</script>
+</body>
+</html>
